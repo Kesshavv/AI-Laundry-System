@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "FreshPress - Laundry OMS API",
+    "description": "Mini Laundry Order Management System API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/dashboard",
+        "description": "Get summary stats: total orders, revenue, orders per status"
+      }
+    },
+    {
+      "name": "Get Garment Prices",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/garments",
+        "description": "List all garment types and their prices"
+      }
+    },
+    {
+      "name": "Create Order",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Priya Sharma\",\n  \"phone\": \"9876543210\",\n  \"garments\": [\n    { \"type\": \"Saree\", \"qty\": 2 },\n    { \"type\": \"Shirt\", \"qty\": 3 }\n  ]\n}"
+        },
+        "description": "Create a new order. Returns orderId, total, and estimated delivery."
+      }
+    },
+    {
+      "name": "List All Orders",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/orders",
+        "description": "Get all orders"
+      }
+    },
+    {
+      "name": "Filter by Status",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/orders?status=RECEIVED",
+          "query": [{ "key": "status", "value": "RECEIVED" }]
+        },
+        "description": "Filter orders by status: RECEIVED | PROCESSING | READY | DELIVERED"
+      }
+    },
+    {
+      "name": "Filter by Customer Name",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/orders?name=priya",
+          "query": [{ "key": "name", "value": "priya" }]
+        }
+      }
+    },
+    {
+      "name": "Filter by Phone",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/orders?phone=9876543210",
+          "query": [{ "key": "phone", "value": "9876543210" }]
+        }
+      }
+    },
+    {
+      "name": "Search by Garment Type",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/orders?garment=Saree",
+          "query": [{ "key": "garment", "value": "Saree" }]
+        },
+        "description": "Bonus: Search orders by garment type"
+      }
+    },
+    {
+      "name": "Get Single Order",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/orders/:id",
+        "description": "Replace :id with the actual order ID e.g. ORD-ABC12345"
+      }
+    },
+    {
+      "name": "Update Order Status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/orders/:id/status",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"PROCESSING\"\n}"
+        },
+        "description": "Update status. Valid values: RECEIVED, PROCESSING, READY, DELIVERED"
+      }
+    }
+  ]
+}

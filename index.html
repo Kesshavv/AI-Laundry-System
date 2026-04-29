@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshPress — Laundry OMS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    color: #1a1a1a;
+    background: #f5f5f5;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 0 80px 0;
+  }
+
+  .header {
+    background: #fff;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .logo-icon {
+    width: 30px;
+    height: 30px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .nav { display: flex; gap: 4px; }
+
+  .nav-btn {
+    padding: 7px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    background: transparent;
+    color: #666;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .nav-btn:hover { background: #f5f5f5; color: #1a1a1a; }
+
+  .nav-btn.active {
+    background: #fff;
+    border-color: #ddd;
+    color: #1a1a1a;
+    font-weight: 500;
+  }
+
+  .content { padding: 24px; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .metric-card {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .metric-value { font-size: 24px; font-weight: 600; color: #1a1a1a; }
+  .metric-sub { font-size: 11px; color: #aaa; margin-top: 3px; }
+
+  .status-bars {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #666;
+    margin-bottom: 16px;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .status-row:last-child { margin-bottom: 0; }
+  .status-name { font-size: 12px; width: 96px; color: #666; }
+
+  .bar-bg {
+    flex: 1;
+    height: 6px;
+    background: #f0f0f0;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .status-count { font-size: 12px; font-weight: 500; width: 24px; text-align: right; }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar input,
+  .toolbar select {
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #1a1a1a;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .toolbar input:focus, .toolbar select:focus { border-color: #999; }
+  .toolbar input { flex: 1; min-width: 160px; }
+
+  .btn-primary {
+    padding: 8px 16px;
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover { background: #333; }
+  .btn-primary:disabled { background: #999; cursor: not-allowed; }
+
+  .btn-sm {
+    padding: 5px 12px;
+    font-size: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    color: #666;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .btn-sm:hover { background: #f5f5f5; color: #1a1a1a; }
+  .btn-sm.active-status { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+  .orders-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .order-card {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .order-card:hover {
+    border-color: #bbb;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .order-id { font-size: 11px; font-weight: 600; color: #999; min-width: 80px; margin-top: 2px; }
+  .order-customer { flex: 1; }
+  .order-name { font-weight: 500; font-size: 14px; }
+  .order-phone { font-size: 12px; color: #888; margin-top: 2px; }
+  .order-garments { font-size: 12px; color: #999; margin-top: 4px; }
+  .order-date { font-size: 11px; color: #bbb; }
+  .order-amount { font-weight: 600; font-size: 14px; margin-top: 4px; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .badge-RECEIVED   { background: #e8f4fd; color: #1565c0; }
+  .badge-PROCESSING { background: #fff3e0; color: #e65100; }
+  .badge-READY      { background: #e8f5e9; color: #2e7d32; }
+  .badge-DELIVERED  { background: #f3e5f5; color: #6a1b9a; }
+
+  .form-card {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 580px;
+  }
+
+  .form-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .form-group label { font-size: 12px; color: #666; font-weight: 500; }
+
+  .form-group input,
+  .form-group select {
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #1a1a1a;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-group input:focus, .form-group select:focus { border-color: #999; }
+
+  .garment-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+
+  .garment-table th {
+    font-size: 11px;
+    color: #999;
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid #eee;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .garment-table td { padding: 7px 8px; vertical-align: middle; }
+
+  .garment-table td input,
+  .garment-table td select {
+    width: 100%;
+    font-size: 12px;
+    padding: 5px 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    color: #1a1a1a;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .btn-add-garment {
+    font-size: 12px;
+    color: #888;
+    background: none;
+    border: 1px dashed #ccc;
+    border-radius: 7px;
+    padding: 7px 14px;
+    cursor: pointer;
+    width: 100%;
+    margin-bottom: 16px;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .btn-add-garment:hover { background: #f9f9f9; color: #555; }
+
+  .btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #ccc;
+    font-size: 15px;
+    padding: 2px 6px;
+    transition: color 0.15s;
+  }
+
+  .btn-icon:hover { color: #e53e3e; }
+
+  .total-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid #eee;
+    margin-top: 4px;
+  }
+
+  .total-label { font-size: 13px; color: #666; }
+  .total-amount { font-size: 20px; font-weight: 600; }
+
+  .success-msg {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .error-msg {
+    background: #fdecea;
+    color: #c62828;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    width: 400px;
+    max-width: 95vw;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  .modal-title { font-size: 15px; font-weight: 600; margin-bottom: 18px; }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 18px;
+  }
+
+  .btn-cancel {
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    color: #1a1a1a;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  .btn-cancel:hover { background: #f5f5f5; }
+
+  .order-detail {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ddd;
+    border-top-color: #1a1a1a;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-bar {
+    text-align: center;
+    padding: 48px;
+    color: #999;
+    font-size: 13px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: #aaa;
+    font-size: 13px;
+  }
+
+  .api-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #888; }
+  .api-dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; }
+  .api-dot.online  { background: #4ade80; }
+  .api-dot.offline { background: #f87171; }
+
+  /* GitHub floating button */
+  .gh-float {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 200;
+  }
+
+  .gh-wrap { position: relative; display: inline-block; }
+
+  .gh-bubble {
+    background: #1a1a1a;
+    color: #fff;
+    border-radius: 24px;
+    padding: 9px 16px 9px 10px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    font-family: inherit;
+    animation: gh-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: 0.8s;
+    opacity: 0;
+    transition: background 0.15s, transform 0.15s;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  }
+
+  .gh-bubble:hover { background: #333; transform: scale(1.05); }
+
+  .gh-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .gh-avatar svg { width: 15px; height: 15px; fill: #1a1a1a; }
+
+  .gh-ping {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #4ade80;
+    border: 2px solid #1a1a1a;
+    animation: ping 1.8s ease-in-out infinite;
+    position: absolute;
+    top: -2px;
+    right: -2px;
+  }
+
+  @keyframes gh-pop {
+    0%   { opacity: 0; transform: scale(0.5) translateY(24px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes ping {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%       { transform: scale(1.6); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">&#9745;</div>
+      FreshPress
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="api-status">
+        <div class="api-dot" id="api-dot"></div>
+        <span id="api-label">Connecting...</span>
+      </div>
+      <div class="nav">
+        <button class="nav-btn active" onclick="setTab('dashboard')">Dashboard</button>
+        <button class="nav-btn" onclick="setTab('orders')">Orders</button>
+        <button class="nav-btn" onclick="setTab('new')">+ New Order</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content" id="main-content">
+    <div class="loading-bar"><span class="spinner"></span> Connecting to server...</div>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+
+<!-- GitHub floating button -->
+<div class="gh-float">
+  <div class="gh-wrap">
+    <a class="gh-bubble" href="https://github.com/Kesshavv" target="_blank" rel="noopener noreferrer">
+      <div class="gh-avatar">
+        <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+            0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
+            -.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
+            .07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
+            -.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0
+            1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82
+            1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01
+            1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+      </div>
+      Kesshavv
+    </a>
+    <div class="gh-ping"></div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://localhost:3000';
+
+  const GARMENT_PRICES = {
+    Shirt: 40, Pants: 60, Saree: 150, Suit: 200,
+    Jacket: 120, Kurta: 70, Dress: 100,
+    Bedsheet: 80, Towel: 30, Blanket: 180
+  };
+
+  let currentTab = 'dashboard';
+  let filterStatus = '';
+  let filterSearch = '';
+  let newOrderGarments = [{ type: 'Shirt', qty: 1 }];
+  let formMsg = { type: '', text: '' };
+  let formLoading = false;
+
+  // ── API helper ──────────────────────────────────────────────────────────
+  async function apiFetch(path, options = {}) {
+    const res = await fetch(API + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Server error');
+    return data;
+  }
+
+  // ── API status ping ─────────────────────────────────────────────────────
+  async function checkApiStatus() {
+    try {
+      await fetch(API + '/garments');
+      document.getElementById('api-dot').className = 'api-dot online';
+      document.getElementById('api-label').textContent = 'API online';
+    } catch {
+      document.getElementById('api-dot').className = 'api-dot offline';
+      document.getElementById('api-label').textContent = 'API offline';
+    }
+  }
+
+  // ── Tab switching ───────────────────────────────────────────────────────
+  function setTab(t) {
+    currentTab = t;
+    filterStatus = '';
+    filterSearch = '';
+    formMsg = { type: '', text: '' };
+    if (t === 'new') newOrderGarments = [{ type: 'Shirt', qty: 1 }];
+    document.querySelectorAll('.nav-btn').forEach((b, i) => {
+      b.classList.toggle('active', ['dashboard', 'orders', 'new'][i] === t);
+    });
+    render();
+  }
+
+  // ── Render router ───────────────────────────────────────────────────────
+  async function render() {
+    const el = document.getElementById('main-content');
+    el.innerHTML = `<div class="loading-bar"><span class="spinner"></span> Loading...</div>`;
+    try {
+      if (currentTab === 'dashboard')   el.innerHTML = await renderDashboard();
+      else if (currentTab === 'orders') el.innerHTML = await renderOrders();
+      else                              el.innerHTML = renderNewOrder();
+    } catch (err) {
+      el.innerHTML = `<div class="error-msg">
+        &#9888; Cannot reach server at <strong>${API}</strong>.
+        Make sure your backend is running: <code>npm start</code>
+      </div>`;
+    }
+  }
+
+  // ── Dashboard ───────────────────────────────────────────────────────────
+  async function renderDashboard() {
+    const [dash, ordersData] = await Promise.all([
+      apiFetch('/dashboard'),
+      apiFetch('/orders')
+    ]);
+
+    const { totalOrders, totalRevenue, ordersPerStatus, ordersToday, revenueToday } = dash;
+    const statuses = ['RECEIVED', 'PROCESSING', 'READY', 'DELIVERED'];
+    const colors   = { RECEIVED: '#1565c0', PROCESSING: '#e65100', READY: '#2e7d32', DELIVERED: '#6a1b9a' };
+    const recent   = [...ordersData.orders]
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 5);
+
+    return `
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Orders</div>
+          <div class="metric-value">${totalOrders}</div>
+          <div class="metric-sub">${ordersToday} today</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Revenue</div>
+          <div class="metric-value">&#8377;${totalRevenue.toLocaleString('en-IN')}</div>
+          <div class="metric-sub">&#8377;${revenueToday.toLocaleString('en-IN')} today</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Pending</div>
+          <div class="metric-value">${(ordersPerStatus.RECEIVED||0)+(ordersPerStatus.PROCESSING||0)}</div>
+          <div class="metric-sub">not delivered</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Ready</div>
+          <div class="metric-value">${ordersPerStatus.READY||0}</div>
+          <div class="metric-sub">for pickup</div>
+        </div>
+      </div>
+
+      <div class="status-bars">
+        <div class="section-title">Orders by status</div>
+        ${statuses.map(s => {
+          const pct = totalOrders > 0 ? Math.round((ordersPerStatus[s]||0) / totalOrders * 100) : 0;
+          return `<div class="status-row">
+            <span class="status-name">${s}</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${colors[s]}"></div></div>
+            <span class="status-count">${ordersPerStatus[s]||0}</span>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div style="background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:18px">
+        <div class="section-title">Recent orders</div>
+        ${recent.length === 0
+          ? '<div class="empty-state">No orders yet. Create your first order!</div>'
+          : recent.map(orderCardHTML).join('')
+        }
+      </div>`;
+  }
+
+  // ── Orders list ─────────────────────────────────────────────────────────
+  async function renderOrders() {
+    let url = '/orders?';
+    if (filterStatus) url += `status=${filterStatus}&`;
+
+    const data = await apiFetch(url);
+    let orders = data.orders;
+
+    // client-side search across name, phone, garment
+    if (filterSearch) {
+      const q = filterSearch.toLowerCase();
+      orders = orders.filter(o =>
+        o.name.toLowerCase().includes(q) ||
+        o.phone.includes(q) ||
+        o.garments.some(g => g.type.toLowerCase().includes(q))
+      );
+    }
+
+    return `
+      <div class="toolbar">
+        <input type="text" placeholder="Search by name, phone, garment..."
+          value="${filterSearch}"
+          oninput="filterSearch=this.value;render()">
+        <select onchange="filterStatus=this.value;render()">
+          <option value="">All status</option>
+          ${['RECEIVED','PROCESSING','READY','DELIVERED'].map(s =>
+            `<option value="${s}" ${filterStatus===s?'selected':''}>${s}</option>`
+          ).join('')}
+        </select>
+        <button class="btn-primary" onclick="setTab('new')">+ New Order</button>
+      </div>
+      <div class="orders-list">
+        ${orders.length === 0
+          ? '<div class="empty-state">No orders found.</div>'
+          : orders.map(orderCardHTML).join('')
+        }
+      </div>`;
+  }
+
+  // ── New order form ──────────────────────────────────────────────────────
+  function renderNewOrder() {
+    const total = newOrderGarments.reduce((s, g) => s + (GARMENT_PRICES[g.type]||0) * g.qty, 0);
+    const types = Object.keys(GARMENT_PRICES);
+
+    return `
+      <div class="form-card">
+        <div class="form-title">New Order</div>
+        ${formMsg.type === 'success' ? `<div class="success-msg">&#10003; ${formMsg.text}</div>` : ''}
+        ${formMsg.type === 'error'   ? `<div class="error-msg">&#9888; ${formMsg.text}</div>`   : ''}
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Customer Name</label>
+            <input type="text" id="f-name" placeholder="e.g. Rahul Sharma">
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="f-phone" placeholder="e.g. 9876543210">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Estimated Delivery</label>
+          <input type="text" readonly value="48 hours from order placement"
+            style="background:#f9f9f9;color:#888;">
+        </div>
+
+        <label style="font-size:12px;color:#666;font-weight:500;display:block;margin-bottom:8px">Garments</label>
+        <table class="garment-table">
+          <thead><tr><th>Type</th><th>Qty</th><th>Price/item</th><th>Subtotal</th><th></th></tr></thead>
+          <tbody>
+            ${newOrderGarments.map((g, i) => `
+              <tr>
+                <td>
+                  <select onchange="updateGarment(${i},'type',this.value)">
+                    ${types.map(t => `<option ${g.type===t?'selected':''}>${t}</option>`).join('')}
+                  </select>
+                </td>
+                <td>
+                  <input type="number" min="1" max="99" value="${g.qty}"
+                    style="width:64px" onchange="updateGarment(${i},'qty',+this.value)">
+                </td>
+                <td style="font-size:12px;color:#888;">&#8377;${GARMENT_PRICES[g.type]}</td>
+                <td style="font-size:13px;font-weight:500;">&#8377;${GARMENT_PRICES[g.type]*g.qty}</td>
+                <td><button class="btn-icon" onclick="removeGarment(${i})">&#215;</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+
+        <button class="btn-add-garment" onclick="addGarment()">+ Add Garment</button>
+
+        <div class="total-line">
+          <span class="total-label">Total Bill</span>
+          <span class="total-amount">&#8377;${total}</span>
+        </div>
+
+        <button class="btn-primary" style="width:100%;padding:12px;font-size:14px;"
+          onclick="submitOrder()" ${formLoading?'disabled':''}>
+          ${formLoading ? '<span class="spinner"></span> Creating...' : 'Create Order'}
+        </button>
+      </div>`;
+  }
+
+  // ── Garment helpers ─────────────────────────────────────────────────────
+  function updateGarment(i, field, val) {
+    newOrderGarments[i][field] = val;
+    document.getElementById('main-content').innerHTML = renderNewOrder();
+  }
+
+  function addGarment() {
+    newOrderGarments.push({ type: 'Shirt', qty: 1 });
+    document.getElementById('main-content').innerHTML = renderNewOrder();
+  }
+
+  function removeGarment(i) {
+    if (newOrderGarments.length === 1) return;
+    newOrderGarments.splice(i, 1);
+    document.getElementById('main-content').innerHTML = renderNewOrder();
+  }
+
+  // ── Submit order ────────────────────────────────────────────────────────
+  async function submitOrder() {
+    const name  = document.getElementById('f-name').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+
+    if (!name || !phone) {
+      formMsg = { type: 'error', text: 'Please fill in customer name and phone number.' };
+      document.getElementById('main-content').innerHTML = renderNewOrder();
+      return;
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      formMsg = { type: 'error', text: 'Enter a valid 10-digit phone number.' };
+      document.getElementById('main-content').innerHTML = renderNewOrder();
+      return;
+    }
+
+    formLoading = true;
+    document.getElementById('main-content').innerHTML = renderNewOrder();
+
+    try {
+      const result = await apiFetch('/orders', {
+        method: 'POST',
+        body: JSON.stringify({ name, phone, garments: newOrderGarments })
+      });
+
+      newOrderGarments = [{ type: 'Shirt', qty: 1 }];
+      formLoading = false;
+      formMsg = {
+        type: 'success',
+        text: `Order ${result.orderId} created! Total: ₹${result.total}. Est. delivery: ${formatDate(result.estimatedDelivery)}`
+      };
+      document.getElementById('main-content').innerHTML = renderNewOrder();
+      setTimeout(() => { formMsg = { type: '', text: '' }; }, 6000);
+
+    } catch (err) {
+      formLoading = false;
+      formMsg = { type: 'error', text: err.message };
+      document.getElementById('main-content').innerHTML = renderNewOrder();
+    }
+  }
+
+  // ── Order detail modal ──────────────────────────────────────────────────
+  async function openOrderDetail(id) {
+    document.getElementById('modal-container').innerHTML = `
+      <div class="modal-overlay">
+        <div class="modal">
+          <div class="loading-bar"><span class="spinner"></span> Loading...</div>
+        </div>
+      </div>`;
+    try {
+      const order = await apiFetch(`/orders/${id}`);
+      renderModal(order);
+    } catch {
+      document.getElementById('modal-container').innerHTML = `
+        <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+          <div class="modal">
+            <div class="error-msg">Failed to load order.</div>
+            <div class="modal-footer"><button class="btn-cancel" onclick="closeModal()">Close</button></div>
+          </div>
+        </div>`;
+    }
+  }
+
+  function renderModal(order) {
+    const statuses = ['RECEIVED','PROCESSING','READY','DELIVERED'];
+    document.getElementById('modal-container').innerHTML = `
+      <div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal">
+          <div class="modal-title">Order ${order.id}</div>
+
+          <div class="order-detail">
+            <div class="detail-row"><span style="color:#888">Customer</span><span style="font-weight:500">${order.name}</span></div>
+            <div class="detail-row"><span style="color:#888">Phone</span><span>${order.phone}</span></div>
+            <div class="detail-row"><span style="color:#888">Status</span><span class="badge badge-${order.status}">${order.status}</span></div>
+            <div class="detail-row"><span style="color:#888">Created</span><span>${formatDate(order.createdAt)}</span></div>
+            <div class="detail-row"><span style="color:#888">Est. Delivery</span><span>${formatDate(order.estimatedDelivery)}</span></div>
+          </div>
+
+          <div style="font-size:12px;color:#888;font-weight:500;margin-bottom:8px">Garments</div>
+          <div class="order-detail" style="margin-bottom:14px">
+            ${order.garments.map(g => `
+              <div class="detail-row">
+                <span style="color:#666">${g.qty}x ${g.type}</span>
+                <span>&#8377;${(GARMENT_PRICES[g.type]||0) * g.qty}</span>
+              </div>`).join('')}
+            <div class="detail-row" style="font-weight:600">
+              <span>Total</span><span>&#8377;${order.total}</span>
+            </div>
+          </div>
+
+          <div style="font-size:12px;color:#888;font-weight:500;margin-bottom:8px">Update Status</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${statuses.map(s => `
+              <button class="btn-sm ${s===order.status?'active-status':''}"
+                onclick="updateStatus('${order.id}','${s}')">
+                ${s}
+              </button>`).join('')}
+          </div>
+
+          <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeModal()">Close</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ── Update status ───────────────────────────────────────────────────────
+  async function updateStatus(id, status) {
+    try {
+      const result = await apiFetch(`/orders/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
+      renderModal(result.order);
+      if (currentTab !== 'new') render();
+    } catch (err) {
+      alert('Failed to update status: ' + err.message);
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modal-container').innerHTML = '';
+  }
+
+  // ── Helpers ─────────────────────────────────────────────────────────────
+  function formatDate(dateStr) {
+    if (!dateStr) return '—';
+    return new Date(dateStr).toLocaleDateString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+  }
+
+  function orderCardHTML(o) {
+    return `<div class="order-card" onclick="openOrderDetail('${o.id}')">
+      <span class="order-id">${o.id}</span>
+      <div class="order-customer">
+        <div class="order-name">${o.name}</div>
+        <div class="order-phone">${o.phone}</div>
+        <div class="order-garments">${o.garments.map(g => g.qty+'x '+g.type).join(', ')}</div>
+      </div>
+      <div style="text-align:right">
+        <span class="badge badge-${o.status}">${o.status}</span>
+        <div class="order-date" style="margin-top:5px">${formatDate(o.createdAt)}</div>
+        <div class="order-amount">&#8377;${o.total}</div>
+      </div>
+    </div>`;
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  checkApiStatus();
+  setInterval(checkApiStatus, 10000);
+  render();
+</script>
+
+</body>
+</html>

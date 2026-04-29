@@ -1,0 +1,22 @@
+{
+  "name": "freshpress-laundry-oms",
+  "version": "1.0.0",
+  "description": "Mini Laundry Order Management System",
+  "main": "index.js",
+    "scripts": {
+  "start": "node index.js",
+  "dev": "nodemon index.js"
+},
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.22.1",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
